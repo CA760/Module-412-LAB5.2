@@ -36,13 +36,13 @@ window.addEventListener("load", function() {
 // Display validation results
 function showValidation(input, errorElement, message) {
 
-    if (input.validity.valid) {
+    if (input.validity.valid && message === "") {
 
         input.classList.remove("invalid");
         input.classList.add("valid");
 
         errorElement.textContent = "✓ Correct information";
-        errorElement.style.color = "#198754";
+        errorElement.style.color = "green";
 
         return true;
 
@@ -52,7 +52,7 @@ function showValidation(input, errorElement, message) {
         input.classList.add("invalid");
 
         errorElement.textContent = "✗ " + message;
-        errorElement.style.color = "#dc3545";
+        errorElement.style.color = "red";
 
         return false;
     }
@@ -104,6 +104,7 @@ function validatePassword() {
 
     let result = showValidation(password, passwordError, message);
 
+    // Recheck confirmation whenever original password changes
     if (confirmPasswordChecked) {
         validateConfirmPassword();
     }
@@ -117,7 +118,7 @@ function validateConfirmPassword() {
 
     let message = "";
 
-    if (confirmPassword.validity.valueMissing) {
+    if (confirmPassword.value === "") {
         message = "Please confirm your password.";
     } else if (confirmPassword.value !== password.value) {
         message = "Passwords do not match.";
@@ -132,7 +133,6 @@ function validateConfirmPassword() {
 
 
 // INPUT EVENTS
-// Update validation after the first field check
 
 username.addEventListener("input", function() {
     if (usernameChecked) {
@@ -147,9 +147,15 @@ email.addEventListener("input", function() {
 });
 
 password.addEventListener("input", function() {
+
     if (passwordChecked) {
         validatePassword();
     }
+
+    if (confirmPasswordChecked) {
+        validateConfirmPassword();
+    }
+
 });
 
 confirmPassword.addEventListener("input", function() {
@@ -160,7 +166,6 @@ confirmPassword.addEventListener("input", function() {
 
 
 // BLUR EVENTS
-// First validation happens after leaving each field
 
 username.addEventListener("blur", function() {
     usernameChecked = true;
@@ -184,6 +189,7 @@ confirmPassword.addEventListener("blur", function() {
 
 
 // FORM SUBMISSION
+
 registrationForm.addEventListener("submit", function(event) {
 
     event.preventDefault();
@@ -200,6 +206,7 @@ registrationForm.addEventListener("submit", function(event) {
     let passwordValid = validatePassword();
     let confirmPasswordValid = validateConfirmPassword();
 
+    // Check all fields
     if (
         usernameValid &&
         emailValid &&
@@ -217,14 +224,14 @@ registrationForm.addEventListener("submit", function(event) {
         // Reset form
         registrationForm.reset();
 
-        // Remove input colors
+        // Remove validation colors
         let inputs = registrationForm.querySelectorAll("input");
 
         inputs.forEach(function(input) {
             input.classList.remove("valid", "invalid");
         });
 
-        // Clear individual messages
+        // Clear error messages
         usernameError.textContent = "";
         emailError.textContent = "";
         passwordError.textContent = "";
