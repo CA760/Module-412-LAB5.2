@@ -1,95 +1,112 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
+    background-color: #dce6f1;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    margin: 0;
+    padding: 30px;
 }
 
 .container {
-    background-color: #fff;
-    padding: 20px 30px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    width: 400px;
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
 }
 
 h1 {
     text-align: center;
-    color: #333;
+    color: #333333;
+    margin-bottom: 30px;
 }
 
 .form-group {
-    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 22px;
+    width: 100%;
 }
 
 .form-group label {
+    margin-bottom: 9px;
+    font-weight: bold;
+    color: #333333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #cccccc;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #ffffff;
+    outline: none;
+}
+
+.form-group input.valid {
+    border: 2px solid green;
+    background-color: #d1e7dd;
+}
+
+.form-group input.invalid {
+    border: 2px solid red;
+    background-color: #f8d7da;
+}
+
+.form-group small {
+    margin-top: 8px;
+    color: #666666;
+    line-height: 1.5;
+}
+
+.error-message {
     display: block;
-    margin-bottom: 5px;
+    margin-top: 8px;
+    font-size: 13px;
+    min-height: 16px;
     font-weight: bold;
 }
 
-.form-group input[type="text"],
-.form-group input[type="email"],
-.form-group input[type="password"] {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    box-sizing: border-box;
-}
-
-/* Valid input */
-.form-group input.valid {
-    border: 2px solid green !important;
-    background-color: #e8f5e9;
-}
-
-/* Invalid input */
-.form-group input.invalid {
-    border: 2px solid red !important;
-    background-color: #ffebee;
-}
-
-/* Error messages */
-.form-group .error-message {
-    display: block;
-    color: red;
-    font-size: 0.9em;
-    margin-top: 5px;
-    min-height: 1em;
-}
-
-/* Password instructions */
-.form-group small {
-    display: block;
-    font-size: 0.8em;
-    color: #777;
-    margin-top: 3px;
-}
-
-/* Register button */
 button[type="submit"] {
     width: 100%;
-    padding: 10px;
+    padding: 14px;
     background-color: #3498db;
     color: white;
     border: none;
-    border-radius: 4px;
-    cursor: pointer;
+    border-radius: 6px;
     font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
 }
 
 button[type="submit"]:hover {
     background-color: #2980b9;
 }
 
-/* Success message */
 #successMessage {
-    color: green;
     text-align: center;
+    margin-top: 20px;
     font-weight: bold;
-    margin-top: 10px;
+}
+
+.success-message {
+    color: green;
+    background-color: #d1e7dd;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 25px;
+    }
 }

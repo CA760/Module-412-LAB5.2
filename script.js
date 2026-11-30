@@ -6,6 +6,7 @@ let email = document.getElementById("email");
 let password = document.getElementById("password");
 let confirmPassword = document.getElementById("confirmPassword");
 
+// Select error messages
 let usernameError = document.getElementById("usernameError");
 let emailError = document.getElementById("emailError");
 let passwordError = document.getElementById("passwordError");
@@ -13,84 +14,197 @@ let confirmPasswordError = document.getElementById("confirmPasswordError");
 
 let successMessage = document.getElementById("successMessage");
 
-// Load saved username from localStorage
+// Track validated fields
+let usernameChecked = false;
+let emailChecked = false;
+let passwordChecked = false;
+let confirmPasswordChecked = false;
+
+
+// Load saved username
 window.addEventListener("load", function() {
+
     let savedUsername = localStorage.getItem("username");
 
     if (savedUsername) {
         username.value = savedUsername;
     }
+
 });
 
-// Validate username
-username.addEventListener("input", function() {
-    if (username.validity.valueMissing) {
-        usernameError.textContent = "Username is required.";
-    } else if (username.validity.tooShort) {
-        usernameError.textContent = "Username must be at least 3 characters.";
-    } else {
-        usernameError.textContent = "";
-    }
-});
 
-// Validate email
-email.addEventListener("input", function() {
-    if (email.validity.valueMissing) {
-        emailError.textContent = "Email is required.";
-    } else if (email.validity.typeMismatch) {
-        emailError.textContent = "Enter a valid email address.";
-    } else {
-        emailError.textContent = "";
-    }
-});
+// Display validation results
+function showValidation(input, errorElement, message) {
 
-// Validate password
-password.addEventListener("input", function() {
-    if (password.validity.valueMissing) {
-        passwordError.textContent = "Password is required.";
-    } else if (password.validity.tooShort) {
-        passwordError.textContent = "Password must be at least 8 characters.";
-    } else if (password.validity.patternMismatch) {
-        passwordError.textContent =
-            "Include uppercase, lowercase, and a number.";
-    } else {
-        passwordError.textContent = "";
-    }
+    if (input.validity.valid) {
 
-    validateConfirmPassword();
-});
+        input.classList.remove("invalid");
+        input.classList.add("valid");
 
-// Validate confirm password
-function validateConfirmPassword() {
-    if (confirmPassword.validity.valueMissing) {
-        confirmPasswordError.textContent = "Please confirm your password.";
-    } else if (confirmPassword.value !== password.value) {
-        confirmPasswordError.textContent = "Passwords do not match.";
+        errorElement.textContent = "✓ Correct information";
+        errorElement.style.color = "#198754";
+
+        return true;
+
     } else {
-        confirmPasswordError.textContent = "";
+
+        input.classList.remove("valid");
+        input.classList.add("invalid");
+
+        errorElement.textContent = "✗ " + message;
+        errorElement.style.color = "#dc3545";
+
+        return false;
     }
 }
 
-confirmPassword.addEventListener("input", validateConfirmPassword);
 
-// Handle form submission
+// Validate username
+function validateUsername() {
+
+    let message = "";
+
+    if (username.validity.valueMissing) {
+        message = "Username is required.";
+    } else if (username.validity.tooShort) {
+        message = "Username must be at least 3 characters.";
+    }
+
+    return showValidation(username, usernameError, message);
+}
+
+
+// Validate email
+function validateEmail() {
+
+    let message = "";
+
+    if (email.validity.valueMissing) {
+        message = "Email is required.";
+    } else if (email.validity.typeMismatch) {
+        message = "Please enter a valid email address.";
+    }
+
+    return showValidation(email, emailError, message);
+}
+
+
+// Validate password
+function validatePassword() {
+
+    let message = "";
+
+    if (password.validity.valueMissing) {
+        message = "Password is required.";
+    } else if (password.validity.tooShort) {
+        message = "Password must contain at least 8 characters.";
+    } else if (password.validity.patternMismatch) {
+        message = "Include uppercase, lowercase, and a number.";
+    }
+
+    let result = showValidation(password, passwordError, message);
+
+    if (confirmPasswordChecked) {
+        validateConfirmPassword();
+    }
+
+    return result;
+}
+
+
+// Validate confirm password
+function validateConfirmPassword() {
+
+    let message = "";
+
+    if (confirmPassword.validity.valueMissing) {
+        message = "Please confirm your password.";
+    } else if (confirmPassword.value !== password.value) {
+        message = "Passwords do not match.";
+    }
+
+    return showValidation(
+        confirmPassword,
+        confirmPasswordError,
+        message
+    );
+}
+
+
+// INPUT EVENTS
+// Update validation after the first field check
+
+username.addEventListener("input", function() {
+    if (usernameChecked) {
+        validateUsername();
+    }
+});
+
+email.addEventListener("input", function() {
+    if (emailChecked) {
+        validateEmail();
+    }
+});
+
+password.addEventListener("input", function() {
+    if (passwordChecked) {
+        validatePassword();
+    }
+});
+
+confirmPassword.addEventListener("input", function() {
+    if (confirmPasswordChecked) {
+        validateConfirmPassword();
+    }
+});
+
+
+// BLUR EVENTS
+// First validation happens after leaving each field
+
+username.addEventListener("blur", function() {
+    usernameChecked = true;
+    validateUsername();
+});
+
+email.addEventListener("blur", function() {
+    emailChecked = true;
+    validateEmail();
+});
+
+password.addEventListener("blur", function() {
+    passwordChecked = true;
+    validatePassword();
+});
+
+confirmPassword.addEventListener("blur", function() {
+    confirmPasswordChecked = true;
+    validateConfirmPassword();
+});
+
+
+// FORM SUBMISSION
 registrationForm.addEventListener("submit", function(event) {
 
     event.preventDefault();
 
-    // Perform final validation
-    username.dispatchEvent(new Event("input"));
-    email.dispatchEvent(new Event("input"));
-    password.dispatchEvent(new Event("input"));
-    confirmPassword.dispatchEvent(new Event("input"));
+    // Enable validation for all fields
+    usernameChecked = true;
+    emailChecked = true;
+    passwordChecked = true;
+    confirmPasswordChecked = true;
 
-    // Check all fields
+    // Perform final validation
+    let usernameValid = validateUsername();
+    let emailValid = validateEmail();
+    let passwordValid = validatePassword();
+    let confirmPasswordValid = validateConfirmPassword();
+
     if (
-        username.checkValidity() &&
-        email.checkValidity() &&
-        password.checkValidity() &&
-        confirmPassword.checkValidity() &&
-        password.value === confirmPassword.value
+        usernameValid &&
+        emailValid &&
+        passwordValid &&
+        confirmPasswordValid
     ) {
 
         // Save username
@@ -98,24 +212,45 @@ registrationForm.addEventListener("submit", function(event) {
 
         // Display success message
         successMessage.textContent = "Registration successful!";
+        successMessage.className = "success-message";
 
         // Reset form
         registrationForm.reset();
 
+        // Remove input colors
+        let inputs = registrationForm.querySelectorAll("input");
+
+        inputs.forEach(function(input) {
+            input.classList.remove("valid", "invalid");
+        });
+
+        // Clear individual messages
+        usernameError.textContent = "";
+        emailError.textContent = "";
+        passwordError.textContent = "";
+        confirmPasswordError.textContent = "";
+
+        // Reset validation tracking
+        usernameChecked = false;
+        emailChecked = false;
+        passwordChecked = false;
+        confirmPasswordChecked = false;
+
     } else {
 
-        // Clear success message
         successMessage.textContent = "";
 
         // Focus on first invalid field
-        if (!username.checkValidity()) {
+        if (!usernameValid) {
             username.focus();
-        } else if (!email.checkValidity()) {
+        } else if (!emailValid) {
             email.focus();
-        } else if (!password.checkValidity()) {
+        } else if (!passwordValid) {
             password.focus();
         } else {
             confirmPassword.focus();
         }
+
     }
+
 });
